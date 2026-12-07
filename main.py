@@ -7,7 +7,7 @@ import deepxde as dde
 #change to 6.0, 4.0, add obstacles 
 eventBox = dde.geometry.Rectangle([0.0, 0.0], [8.0, 4.0])  # [xMin, yMin], [xMax, yMax] 8*4 rectangle box where fluid enter
 
-obstacle = "rectangle"
+obstacle = "circle"
 if obstacle == "circle":
     block = dde.geometry.Disk([3.0, 2.0], 0.5)  # 0.5 radius at (2,2)
 elif obstacle == "rectangle":
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     losshistory, train_state = model.train(display_every=500)
 
     os.makedirs("saved_model", exist_ok=True)
-    save_path = model.save("saved_model/pinn_rectangle")
+    save_path = model.save("saved_model/pinn_circle")
     print(f"Model successfully saved to: {save_path}")
 
 
