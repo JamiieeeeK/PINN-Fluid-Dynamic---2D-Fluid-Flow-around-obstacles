@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2D PINN CFD</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+    <header class="page-header">
+        <h1>2D Navier-Stoke Fluid Flow Around Obstacle (PINNs)</h1>
+    </header>
+    <div class="layout">
+        <aside class="sidebar">
+            <button class="shape-btn active" data-shape="circle">Circle</button>
+            <button class="shape-btn" data-shape="rectangle">Rectangle</button>
+            <div id="status">Loading...</div>
+        </aside>
+
+        <main class="plot-box">
+            <div id="cfd-plot"></div>
+        </main>
+    </div>
+
+    <script>
+        let currentShape = "circle";
+
+        function buildObstacleShape(obs) {
+            if (!obs) return [];
+            if (obs.type === "circle") {
+                return [{
+                    type: "circle",
+                    xref: "x", yref: "y",
+                    x0: obs.x - obs.r, y0: obs.y - obs.r,
+                    x1: obs.x + obs.r, y1: obs.y + obs.r,
+                    fillcolor: "#0f172a",
+                    line: { color: "#f8fafc", width: 1.5 }
+                }];
+            }
+            if (obs.type === "rectangle") {
+                return [{
+                    type: "rect",
+                    xref: "x", yref: "y",
+                    x0: obs.x, y0: obs.y,
+                    x1: obs.x + obs.width, y1: obs.y + obs.height,
+                    fillcolor: "#0f172a",
+                    line: { color: "#f8fafc", width: 1.5 }
+                }];
+            }
+            return [];
+        }
+
+        async function loadFlow() {
+            const status = document.getElementById("status");
+            status.textContent = `Loading ${currentShape}...`;
+
+            try {
+                const res = await fetch(`/api/flow?shape=${currentShape}&nx=160&ny=80`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                const trace = {
+                    type: "contour",
+                    x: data.x,
+                    y: data.y,
+                    z: data.speed,
+                    colorscale: "Jet",
+                    contours: { coloring: "heatmap", showlines: true },
+                    colorbar: { title: { text: "Speed (m/s)", font: { color: "#f8fafc" } }, tickfont: { color: "#cbd5e1" } }
+                };
+
+                const layout = {
+                paper_bgcolor: "#1e293b",
+                plot_bgcolor: "#0f172a",
+                margin: { t: 16, r: 16, b: 42, l: 48 },
+                xaxis: { title: "x", range: [0, 8], color: "#cbd5e1", gridcolor: "#334155", scaleanchor: "y" },
+                yaxis: { title: "y", range: [0, 4], color: "#cbd5e1", gridcolor: "#334155" },
+                shapes: buildObstacleShape(data.obstacle)
+                };
+
+                Plotly.react("cfd-plot", [trace], layout, { responsive: true });
+                status.textContent = `Showing ${currentShape}`;
+            } catch (err) {
+                status.textContent = `Error: ${err.message}`;
+            }
+        }
+
+        document.querySelectorAll(".shape-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".shape-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentShape = btn.dataset.shape;
+                loadFlow();
+            });
+        });
+
+        loadFlow();
+    </script>
+</body>
+</html>
