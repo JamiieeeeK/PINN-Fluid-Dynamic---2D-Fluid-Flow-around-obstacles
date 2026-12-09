@@ -1,7 +1,10 @@
+What I learnt and my ReadMe
 ## Assumption:
-1. Continum Assumption: Fluid are entering the system in a continuous, smooth stream.
-2. Incompressible flow: The density in the system remains constant, meaning volume flow rates are conserved. 
-3. Conservation Laws: Mass, Momentum, and Energy are conserved in the system
+1. Continuum Assumption: Fluid are entering the system in a continuous, smooth stream, and there are no gap in between.
+2. Incompressible flow: The density in the system remains constant, meaning volume flow rates are conserved.
+3. Steady Flow Stream: Fixed flow pattern into the event box, so no time dependency
+4. No External Body Force: So to focus on the interaction with the obstacle
+5. Conservation Laws: Mass, Momentum, and Energy are conserved in the system
 * no slip boundary condition: flyid molecules stick directly to solid surfaces rather than sliding over them
 
 ## Code Explanation:
